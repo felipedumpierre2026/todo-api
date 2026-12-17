@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-Do List</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type=text] { flex: 1; padding: 8px; }
+    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; list-style: none; }
+    li span { flex: 1; }
+    li.feita span { text-decoration: line-through; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>Minhas Tarefas</h1>
+
+  <form id="form">
+    <input type="text" id="titulo" placeholder="Nova tarefa..." required>
+    <button type="submit">Adicionar</button>
+  </form>
+
+  <ul id="lista" style="padding:0"></ul>
+
+  <script>
+    const API = "/api/tarefas";
+    const lista = document.getElementById("lista");
+    const form = document.getElementById("form");
+    const input = document.getElementById("titulo");
+
+    async function carregar() {
+      const res = await fetch(API);
+      const tarefas = await res.json();
+      lista.innerHTML = "";
+      tarefas.forEach(t => {
+        const li = document.createElement("li");
+        if (t.concluida) li.classList.add("feita");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = t.concluida;
+        check.onchange = () => alternar(t.id, check.checked);
+
+        const span = document.createElement("span");
+        span.textContent = t.titulo;
+
+        const btn = document.createElement("button");
+        btn.textContent = "🗑";
+        btn.onclick = () => excluir(t.id);
+
+        li.append(check, span, btn);
+        lista.appendChild(li);
+      });
+    }
+
+    async function adicionar(titulo) {
+      await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ titulo })
+      });
+      carregar();
+    }
+
+    async function alternar(id, concluida) {
+      await fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ concluida })
+      });
+      carregar();
+    }
+
+    async function excluir(id) {
+      await fetch(`${API}/${id}`, { method: "DELETE" });
+      carregar();
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      adicionar(input.value);
+      input.value = "";
+    });
+
+    carregar();
+  </script>
+</body>
+</html>
