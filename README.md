@@ -134,4 +134,4 @@ Distribuído sob a licença MIT.
 
 ## 👤 Autor
 
-Feito por **Seu Nome** · [GitHub](https://github.com/SEU-USUARIO) · [LinkedIn](https://linkedin.com/in/seu-perfil)
+Feito por Felipe Dumpierre · [GitHub](https://github.com/felipedumpierre2026) · [LinkedIn](https://linkedin.com/in/seu-perfil)
